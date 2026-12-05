@@ -33,14 +33,26 @@ Why an AWS account is required, even though Databricks already runs on AWS:
 - **OCI Object Storage doesn't work for this path:** Oracle doesn't list it for Unity
   Catalog, and Unity Catalog on AWS can't use it as a table location.
 
-**Databricks Free Edition:** it has serverless compute only, no account console, and
-lists "Custom workspace storage locations" as unsupported
+**Databricks Free Edition doesn't work for this demo.** We tested it in December 2026:
+Free Edition offers **Create a credential** and **Create an external location**, but the
+credential's **Test connection** always fails at "Assume Role", even with a correct IAM
+role and trust policy, and no `AssumeRole` call reaches the AWS account. Free Edition
+also has no account console
 ([Free Edition limitations](https://docs.databricks.com/aws/en/getting-started/free-edition-limitations)).
-The page doesn't say whether external locations work. Check before creating an AWS
-account: click **Catalog** in the sidebar, then the **+** at the top of the Catalog pane,
-and see if **Create an external location** is listed. (It is in Free Edition as of
-December 2026; whether the AWS sign-in step completes is still to be confirmed.) If it isn't, use a Databricks free trial on your own AWS
-account instead.
+
+Use the **14-day Databricks free trial** instead
+([Sign up for Databricks for free](https://docs.databricks.com/aws/en/getting-started/free-trial)):
+
+- Sign up at [signup.databricks.com](https://signup.databricks.com/) with **express
+  setup** (email only). You get a serverless workspace and trial credits for 14 days.
+  The AWS Marketplace option also works if you want billing through AWS later.
+- Pick the **same AWS region as your S3 bucket** (S3 > bucket > Properties > AWS
+  Region). Cross-region works but is slower and adds transfer cost.
+- The trial is a full Databricks account, so you get the account console, which the
+  metastore admin step below needs. Databricks' trial page doesn't list external
+  locations explicitly; they are a standard Unity Catalog feature.
+- After the trial, the workspace stops unless you add a payment method. Record the
+  demo's results before day 14.
 
 **Open question:** the same Oracle page says "Native Iceberg tables through Databricks
 Unity Catalog Iceberg REST are not supported" (UniForm only), while Oracle's June 2026
