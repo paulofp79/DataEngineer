@@ -36,7 +36,7 @@ Why an AWS account is required, even though Databricks already runs on AWS:
 **Databricks Free Edition doesn't work for this demo.** We tested it in December 2026:
 Free Edition offers **Create a credential** and **Create an external location**, but the
 credential's **Test connection** always fails at "Assume Role", even with a correct IAM
-role and trust policy, and no `AssumeRole` call reaches the AWS account. Free Edition
+role and trust policy, and CloudTrail showed no `AssumeRole` call from Databricks. Free Edition
 also has no account console
 ([Free Edition limitations](https://docs.databricks.com/aws/en/getting-started/free-edition-limitations)).
 
