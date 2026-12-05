@@ -13,6 +13,52 @@ Environment used for this demo:
 
 Keep every secret in `.env` (copy it from `.env.example`). Never commit it.
 
+## Accounts you need
+
+| Account | Why | Notes |
+|---|---|---|
+| Databricks workspace on AWS, with Unity Catalog | Owns the Iceberg table | Must let you create an **external location** (see below). |
+| AWS account | The S3 bucket that holds the Iceberg files | Oracle reads the data files directly from it. |
+| Oracle Cloud (OCI) | Autonomous AI Database 26ai | |
+
+Why an AWS account is required, even though Databricks already runs on AWS:
+
+- Oracle reads Iceberg data files with its **own static storage key**. Oracle's docs list,
+  for Unity Catalog: object stores "Amazon S3, Azure ADLS Gen2", storage auth "S3
+  access/secret key; ADLS Gen2 SAS key", and "Object store credential vending is not
+  supported". So Oracle can't borrow temporary credentials from Databricks.
+  ([Query Apache Iceberg Tables](https://docs.oracle.com/iaas/autonomous-database-serverless/doc/query-external-data-apache-iceberg.html))
+- Databricks-managed default storage gives you no key to hand to Oracle. The table has to
+  live in a bucket you own.
+- **OCI Object Storage doesn't work for this path:** Oracle doesn't list it for Unity
+  Catalog, and Unity Catalog on AWS can't use it as a table location.
+
+**Databricks Free Edition doesn't work for this demo.** We tested it in December 2026:
+Free Edition offers **Create a credential** and **Create an external location**, but the
+credential's **Test connection** always fails at "Assume Role", even with a correct IAM
+role and trust policy, and CloudTrail showed no `AssumeRole` call from Databricks. Free Edition
+also has no account console
+([Free Edition limitations](https://docs.databricks.com/aws/en/getting-started/free-edition-limitations)).
+
+Use the **14-day Databricks free trial** instead
+([Sign up for Databricks for free](https://docs.databricks.com/aws/en/getting-started/free-trial)):
+
+- Sign up at [signup.databricks.com](https://signup.databricks.com/) with **express
+  setup** (email only). You get a serverless workspace and trial credits for 14 days.
+  The AWS Marketplace option also works if you want billing through AWS later.
+- Pick the **same AWS region as your S3 bucket** (S3 > bucket > Properties > AWS
+  Region). Cross-region works but is slower and adds transfer cost.
+- The trial is a full Databricks account, so you get the account console, which the
+  metastore admin step below needs. Databricks' trial page doesn't list external
+  locations explicitly; they are a standard Unity Catalog feature.
+- After the trial, the workspace stops unless you add a payment method. Record the
+  demo's results before day 14.
+
+**Open question:** the same Oracle page says "Native Iceberg tables through Databricks
+Unity Catalog Iceberg REST are not supported" (UniForm only), while Oracle's June 2026
+blog shows native Iceberg tables working. We follow the blog; if Phase 2 fails on a
+native table, a UniForm table is the fallback, and we'll document it.
+
 ---
 
 ## Databricks side
@@ -134,9 +180,8 @@ Storage; on AWS this means an S3 bucket that Oracle can read.
 - [ ] That requires a Unity Catalog storage credential (IAM role) and an external
       location for the bucket, then `CREATE CATALOG ... MANAGED LOCATION 's3://...'`.
       The steps are in [setup-guide.md](setup-guide.md), A1 and B2.
-- [ ] **TODO:** confirm in Oracle's docs which credential type `DBMS_CLOUD` expects for S3
-      in this setup (an IAM user access key, or an OCI resource principal mapped to an
-      AWS role). I have not verified it yet.
+- [x] Credential type confirmed in Oracle's docs: an S3 access key and secret. IAM role
+      ARNs and AssumeRole are "Not supported".
 
 Also set `AWS_REGION` in `.env`. Databricks warns that external Iceberg clients fail with
 "Unable to load region from any of the providers in the chain" if the region is not set.
