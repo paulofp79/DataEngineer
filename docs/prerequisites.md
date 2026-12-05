@@ -74,17 +74,27 @@ the Iceberg REST endpoint.
       **Secrets** tab.
 - [ ] Click **Generate secret**. Set a lifetime (maximum 730 days; for a demo, 90 days is
       enough).
+- [ ] Under **Scope**, choose **Other APIs**, open **Add scope** and select **all-apis**.
+      Don't pick **BI Tools**.
+- [ ] Click **Generate**.
 - [ ] Copy the **secret** and the **client ID** right away. The secret is shown only once.
       The client ID is the service principal's application ID.
 - [ ] Put them in `.env` as `DATABRICKS_CLIENT_ID` and `DATABRICKS_CLIENT_SECRET`, and
       the workspace host (for example `dbc-a1b2345c-d6e7.cloud.databricks.com`) as
       `DATABRICKS_HOST`.
 
-Scope: both the Databricks Iceberg client docs and Oracle's example use the `all-apis`
-scope. Databricks marks **all APIs** as "not recommended" in general.
-**TODO:** I could not confirm that a narrower scope works with the Iceberg REST endpoint.
-For the demo we use all APIs; the service principal can still only read what step 6
-grants it.
+Why `all-apis`:
+
+- A token can't have more scopes than the secret it comes from. Oracle's example, the
+  Databricks Iceberg client docs and `scripts/check_prereqs.py` all request
+  `scope=all-apis` from `/oidc/v1/token`, so a narrower secret would refuse that request.
+- Scopes can't be changed after the secret is generated. A wrong pick means a new secret.
+- Databricks marks all APIs as "not recommended" in general, because a scope list limits
+  what a leaked secret can do. Here the service principal has no workspace entitlements
+  and can only read what the step 6 grants allow, so the exposure stays small.
+- **TODO:** a narrower secret (for example only `unity-catalog`) may work with the Iceberg
+  REST endpoint, but I found no Databricks or Oracle doc that confirms it, or that says
+  which scope Oracle requests. We can test it after Phase 2 works.
 
 Notes from the docs: up to five secrets per service principal, and a secret unused for
 90 days is deleted.
