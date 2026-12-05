@@ -40,8 +40,11 @@ Unity Catalog needs a **storage credential** (an IAM role it can assume) and an
 **external location** (the S3 path plus that credential). The automatic setup creates
 both, plus the IAM role in AWS, in one flow.
 
-- [ ] In Databricks, open **Catalog**, click **Connect > External locations**, then
-      **Create external location**.
+- [ ] In Databricks, click **Catalog** in the left sidebar. Then either:
+  - click the **Connect** button at the top of the Catalog page (next to **Govern**),
+    choose **External locations**, then **Create external location**; or
+  - click the **+** at the top of the Catalog pane and choose **Create an external
+    location**.
 - [ ] Choose **Set up Automatically** and click **Next**.
 - [ ] External location name: `iceberg_demo_location`. S3 bucket URL:
       `s3://<bucket>/iceberg-demo`. Leave **Limit to read-only use** off: Databricks has

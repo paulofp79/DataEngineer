@@ -37,8 +37,9 @@ Why an AWS account is required, even though Databricks already runs on AWS:
 lists "Custom workspace storage locations" as unsupported
 ([Free Edition limitations](https://docs.databricks.com/aws/en/getting-started/free-edition-limitations)).
 The page doesn't say whether external locations work. Check before creating an AWS
-account: in **Catalog > Connect > External locations**, see if **Create external
-location** is available. If it isn't, use a Databricks free trial on your own AWS
+account: click **Catalog** in the sidebar, then the **+** at the top of the Catalog pane,
+and see if **Create an external location** is listed. (It is in Free Edition as of
+December 2026; whether the AWS sign-in step completes is still to be confirmed.) If it isn't, use a Databricks free trial on your own AWS
 account instead.
 
 **Open question:** the same Oracle page says "Native Iceberg tables through Databricks
