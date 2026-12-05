@@ -10,5 +10,6 @@ to Databricks as Parquet.
 
 Details: [docs/architecture.md](docs/architecture.md).
 
-Work in progress. The plan is in [PLAN.md](PLAN.md), and the setup checklist is in
-[docs/prerequisites.md](docs/prerequisites.md).
+Work in progress. The plan is in [PLAN.md](PLAN.md), and the step-by-step setup is in
+[docs/setup-guide.md](docs/setup-guide.md) (start with
+[docs/prerequisites.md](docs/prerequisites.md)).

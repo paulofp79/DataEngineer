@@ -102,6 +102,10 @@ Notes from the docs: up to five secrets per service principal, and a secret unus
 
 ### 6. Grants (done in Phase 1, after the catalog and table exist)
 
+The catalog, schema and table are created in Databricks first: see
+[setup-guide.md](setup-guide.md), steps B2 to B4. The grants are step B5 there, in
+[`01-databricks/03_grants.sql`](../01-databricks/03_grants.sql):
+
 ```sql
 GRANT USE CATALOG ON CATALOG <catalog> TO `<application-id>`;
 GRANT USE SCHEMA ON SCHEMA <catalog>.<schema> TO `<application-id>`;
@@ -129,7 +133,7 @@ Storage; on AWS this means an S3 bucket that Oracle can read.
       uses Databricks-managed default storage, there is no key to give Oracle.
 - [ ] That requires a Unity Catalog storage credential (IAM role) and an external
       location for the bucket, then `CREATE CATALOG ... MANAGED LOCATION 's3://...'`.
-      We will go through this together at the start of Phase 1.
+      The steps are in [setup-guide.md](setup-guide.md), A1 and B2.
 - [ ] **TODO:** confirm in Oracle's docs which credential type `DBMS_CLOUD` expects for S3
       in this setup (an IAM user access key, or an OCI resource principal mapped to an
       AWS role). I have not verified it yet.
