@@ -1,0 +1,7 @@
+# Python 3.11+
+oracledb>=3.0            # thin mode, no Oracle Client install needed
+databricks-sdk>=0.60
+databricks-sql-connector>=4.0
+pyiceberg[pyarrow]>=0.10
+python-dotenv>=1.0
+requests>=2.31
