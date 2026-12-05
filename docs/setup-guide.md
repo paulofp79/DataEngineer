@@ -1,7 +1,9 @@
 # Setup guide: every step, in order
 
 This is the walkthrough for anyone running the demo. Each step says **where** it runs.
-Do the [prerequisites](prerequisites.md) first (Unity Catalog check, external data access,
+You need an AWS account for the S3 bucket (see
+[Accounts you need](prerequisites.md#accounts-you-need)). Do the
+[prerequisites](prerequisites.md) first (Unity Catalog check, external data access,
 service principal and its OAuth secret).
 
 | # | Step | Where | Phase |
@@ -134,9 +136,8 @@ from S3 with its own credential.
 - [ ] Create an access key for it and put it in `.env` as `AWS_ACCESS_KEY_ID` and
       `AWS_SECRET_ACCESS_KEY`.
 
-**TODO:** Oracle's published example uses Azure storage. That `DBMS_CLOUD` takes an AWS
-access key and secret for S3 in this Iceberg setup will be confirmed against Oracle's
-docs at the start of Phase 2. If it needs another credential type, this step changes.
+Oracle's docs confirm this is the credential type it accepts for S3 with Unity Catalog:
+"S3 access/secret key". IAM role ARNs are not supported.
 
 ## C1. Read the table from your laptop (Phase 1 verification)
 
