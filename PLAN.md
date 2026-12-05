@@ -9,18 +9,18 @@ Already known: I have accounts on Oracle Cloud (OCI) and Databricks.
 
 Ask me before starting:
 
-- [ ] Which cloud my Databricks workspace runs on (AWS, Azure or GCP). This decides where
+- [x] Which cloud my Databricks workspace runs on (AWS, Azure or GCP). This decides where
       the Iceberg files live and which path we use in Phase 4.
-- [ ] Where the Autonomous AI Database runs and which version. Some features (Lake Cache,
+- [x] Where the Autonomous AI Database runs and which version. Some features (Lake Cache,
       `CREATE ICEBERG TABLE`) need 26ai.
-- [ ] Whether my Databricks workspace has Unity Catalog and whether I can create a service
+- [x] Whether my Databricks workspace has Unity Catalog and whether I can create a service
       principal and enable external data access on the metastore.
-- [ ] Whether I want to include Phase 4 (GoldenGate) now or later.
+- [x] Whether I want to include Phase 4 (GoldenGate) now or later.
 
 Deliverables:
 
-- [ ] `docs/prerequisites.md` with a checklist for each side
-- [ ] Repository skeleton, `.gitignore`, `.env.example`, `requirements.txt`
+- [x] `docs/prerequisites.md` with a checklist for each side
+- [x] Repository skeleton, `.gitignore`, `.env.example`, `requirements.txt`
 
 ## Phase 1: Databricks side
 

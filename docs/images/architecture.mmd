@@ -1,0 +1,40 @@
+flowchart LR
+    subgraph OCI["Oracle Autonomous AI Database 26ai (OCI, US West Phoenix)"]
+        direction TB
+        OLTP[("customers, orders<br/>OLTP tables")]
+        EXT["External table<br/>over web_events"]
+        JOIN["Join query<br/>sessions vs orders"]
+        OLTP --> JOIN
+        EXT --> JOIN
+    end
+
+    subgraph AWS["Databricks on AWS"]
+        direction TB
+        UC["Unity Catalog<br/>Iceberg REST catalog"]
+        subgraph S3["Amazon S3"]
+            direction TB
+            EVT[("web_events<br/>native Iceberg table")]
+            OUT[("conversion results<br/>Parquet files")]
+        end
+        DBX["Databricks<br/>Spark / SQL"]
+    end
+
+    GG["OCI GoldenGate<br/>later: Phase 4"]
+
+    DBX -- "1 write events<br/>(append-only)" --> EVT
+    EXT -- "2 table metadata<br/>OAuth service principal" --> UC
+    EXT -- "3 read data files<br/>no copy" --> EVT
+    JOIN -- "4 EXPORT_DATA<br/>to Parquet" --> OUT
+    OUT -- "5 read as a table" --> DBX
+    OLTP -. "6 change data capture" .-> GG
+    GG -. "Iceberg" .-> S3
+
+    classDef aws fill:#FFF4E5,stroke:#E8912D,color:#222
+    classDef oci fill:#FDECEC,stroke:#C74634,color:#222
+    classDef later fill:#F5F5F5,stroke:#999,stroke-dasharray: 5 5,color:#555
+    class DBX,UC,EVT,OUT aws
+    class OLTP,EXT,JOIN oci
+    class GG later
+    style OCI fill:#FFFAFA,stroke:#C74634
+    style AWS fill:#FFFCF7,stroke:#E8912D
+    style S3 fill:#FFFFFF,stroke:#569A31
