@@ -39,12 +39,15 @@ def check_databricks() -> tuple[str, str]:
         return "SKIP", f"missing in .env: {', '.join(gaps)}"
 
     host = os.environ["DATABRICKS_HOST"].removeprefix("https://").rstrip("/")
-    resp = requests.post(
-        f"https://{host}/oidc/v1/token",
-        auth=(os.environ["DATABRICKS_CLIENT_ID"], os.environ["DATABRICKS_CLIENT_SECRET"]),
-        data={"grant_type": "client_credentials", "scope": "all-apis"},
-        timeout=30,
-    )
+    try:
+        resp = requests.post(
+            f"https://{host}/oidc/v1/token",
+            auth=(os.environ["DATABRICKS_CLIENT_ID"], os.environ["DATABRICKS_CLIENT_SECRET"]),
+            data={"grant_type": "client_credentials", "scope": "all-apis"},
+            timeout=30,
+        )
+    except requests.RequestException as exc:
+        return "FAIL", f"could not reach https://{host}/oidc/v1/token: {exc.__class__.__name__}: {exc}"
     if resp.status_code != 200:
         # The error body from the token endpoint holds no secrets.
         return "FAIL", f"token endpoint returned HTTP {resp.status_code}: {resp.text[:300]}"
@@ -74,13 +77,18 @@ def check_oracle() -> tuple[str, str]:
 
     try:
         with oracledb.connect(**params) as conn, conn.cursor() as cur:
-            cur.execute("select banner_full from v$version")
-            banner = " ".join(cur.fetchone()[0].split())
             cur.execute("select sys_context('USERENV', 'CURRENT_USER') from dual")
             user = cur.fetchone()[0]
+            # Reading V$VERSION may need a grant for a dedicated demo user.
+            # conn.version comes from the connection handshake and needs none.
+            try:
+                cur.execute("select banner_full from v$version")
+                version = " ".join(cur.fetchone()[0].split())
+            except oracledb.Error:
+                version = f"Oracle Database {conn.version} (V$VERSION not readable by this user)"
     except oracledb.Error as exc:
         return "FAIL", f"connection failed: {exc}"
-    return "PASS", f"connected as {user}; {banner}"
+    return "PASS", f"connected as {user}; {version}"
 
 
 def main() -> int:
