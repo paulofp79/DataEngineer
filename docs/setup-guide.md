@@ -8,7 +8,8 @@ service principal and its OAuth secret).
 
 | # | Step | Where | Phase |
 |---|---|---|---|
-| A1 | Create an S3 bucket | AWS console | 1 |
+| B0 | Get a Databricks workspace and note its region | Databricks | 0 |
+| A1 | Create an S3 bucket in the workspace's region | AWS console | 1 |
 | B1 | Prerequisites: Unity Catalog, external data access, service principal | Databricks | 0 |
 | B2 | Connect the bucket to Unity Catalog (storage credential + external location) | Databricks (and AWS sign-in) | 1 |
 | B3 | Create the catalog, schema and Iceberg table | Databricks SQL Editor | 1 |
@@ -21,12 +22,31 @@ service principal and its OAuth secret).
 Names used throughout (they match `.env.example`): catalog `iceberg_demo`, schema `web`,
 table `web_events`.
 
+The order matters: the workspace comes first, because Databricks picks its region, and
+the bucket should be in the same region.
+
 ---
+
+## B0. Get a Databricks workspace and note its region (Databricks)
+
+- [ ] Use a Databricks workspace on AWS that can create external locations: the 14-day
+      trial, a paid (pay-as-you-go) account, or an AWS Marketplace sign-up. Free Edition
+      doesn't work. See [Accounts you need](prerequisites.md#accounts-you-need), which
+      also covers what to do if your trial has ended.
+- [ ] In the **SQL Editor**, run:
+
+  ```sql
+  SELECT CURRENT_METASTORE();
+  ```
+
+  The result looks like `aws:us-east-2:<id>`. The middle part is the region.
 
 ## A1. Create an S3 bucket (AWS console)
 
-- [ ] In the AWS console, open **S3** and create a bucket **in the same region as your
-      Databricks workspace**, for example `my-iceberg-demo`.
+- [ ] In the AWS console, open **S3** and create a bucket **in the region from B0**, for
+      example `my-iceberg-demo`. If you already have a bucket from an earlier attempt,
+      check its region (bucket > **Properties** > **AWS Region**) and reuse it only if it
+      matches.
 - [ ] Bucket name without dots, ACLs disabled (the default). These are requirements of the
       Databricks automatic setup in B2.
 - [ ] Put the bucket name in `.env` as `S3_BUCKET`, and the region as `AWS_REGION`

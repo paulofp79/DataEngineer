@@ -30,8 +30,16 @@ Why an AWS account is required, even though Databricks already runs on AWS:
   ([Query Apache Iceberg Tables](https://docs.oracle.com/iaas/autonomous-database-serverless/doc/query-external-data-apache-iceberg.html))
 - Databricks-managed default storage gives you no key to hand to Oracle. The table has to
   live in a bucket you own.
-- **OCI Object Storage doesn't work for this path:** Oracle doesn't list it for Unity
-  Catalog, and Unity Catalog on AWS can't use it as a table location.
+- **OCI Object Storage doesn't work for this path** (re-checked December 21, 2026):
+  - Oracle lists only Amazon S3 and Azure ADLS Gen2 as object stores for Unity Catalog.
+    OCI Object Storage appears only for the JSON-metadata and Hadoop catalog paths.
+  - Unity Catalog on AWS can store tables only in
+    [S3, Cloudflare R2 or the legacy DBFS root](https://docs.databricks.com/aws/en/connect/unity-catalog/cloud-storage/).
+    There is no option for a generic S3-compatible endpoint, so OCI's S3 Compatibility
+    API can't be used as an external location. S3 storage credentials in Unity Catalog
+    are IAM roles, which OCI doesn't have.
+  - Your OCI bucket can still be used for Oracle-only files, but not for the table that
+    Databricks writes and Oracle reads.
 
 **Databricks Free Edition doesn't work for this demo.** We tested it in December 2026:
 Free Edition offers **Create a credential** and **Create an external location**, but the
@@ -46,13 +54,34 @@ Use the **14-day Databricks free trial** instead
 - Sign up at [signup.databricks.com](https://signup.databricks.com/) with **express
   setup** (email only). You get a serverless workspace and trial credits for 14 days.
   The AWS Marketplace option also works if you want billing through AWS later.
-- Pick the **same AWS region as your S3 bucket** (S3 > bucket > Properties > AWS
-  Region). Cross-region works but is slower and adds transfer cost.
+- **You don't pick the region.** On the databricks.com sign-up, "Databricks chooses the
+  workspace region based on your location". So create the workspace first, find its
+  region (see below), and put the S3 bucket in that region. Cross-region works but is
+  slower and adds transfer cost.
+- To find the workspace region, run `SELECT CURRENT_METASTORE();` in the SQL Editor. The
+  result has the form `aws:<region>:<id>`, for example `aws:us-east-2:...`.
 - The trial is a full Databricks account, so you get the account console, which the
   metastore admin step below needs. Databricks' trial page doesn't list external
   locations explicitly; they are a standard Unity Catalog feature.
 - After the trial, the workspace stops unless you add a payment method. Record the
   demo's results before day 14.
+
+**If your trial already ended.** Databricks' trial page says: "If you haven't added a
+payment method, you must add one to continue using Databricks", and workspace assets are
+"deleted 60 days after your trial ends" (data from the trial "may be deleted immediately
+when the trial expires"). Your options:
+
+- **Add a payment method** to the same account (pay-as-you-go). The workspace, its region
+  and anything you created in Unity Catalog stay, if they weren't deleted. Check that the
+  storage credential and external location still pass **Test connection**.
+- **Sign up through AWS Marketplace** with your AWS account. You get a serverless
+  workspace, and usage is billed through AWS. This is a new workspace: redo the
+  Databricks prerequisites below and steps B2 to B5 of the setup guide. The storage
+  credential gets a new External ID, so the IAM role's trust policy must be updated
+  (B2 manual fallback, step 4).
+
+Keep the demo small and stop SQL warehouses when you're done; the default data volume
+costs very little to run. We'll record the cost of our own run with the results.
 
 **Open question:** the same Oracle page says "Native Iceberg tables through Databricks
 Unity Catalog Iceberg REST are not supported" (UniForm only), while Oracle's June 2026
