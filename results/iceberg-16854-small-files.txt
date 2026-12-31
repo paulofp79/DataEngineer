@@ -1,0 +1,40 @@
+date:        2026-12-31 17:45 UTC
+environment: Spark 3.5.6, Iceberg 1.9.2, Java 21.0.13.1, Linux, local[4]
+data:        3 hot partitions x 40000 rows, 200 tiny partitions x 64 rows, ~0.5 KB per row, 32 shuffle partitions
+
+## 1. Files after one MERGE, from the same starting snapshot
+
+scenario                                            files  median KB   max hot  max tiny  tiny with >1
+(before the MERGE)                                    203         35         1         1           0
+baseline: table defaults                              435         34        13        13          18
+write.distribution-mode=range (as in the issue)       435         34        13        13          18
+write.distribution-mode=hash                          435         34        13        13          18
+write.target-file-size-bytes=1 GiB                    435         34        13        13          18
+half the shuffle partitions                           646          5        16        16          27
+4x the shuffle partitions                             253         34        11        11           2
+write advisory size 8x                                224         34         2         2          18
+AQE rebalance skew split off                          203         34         1         1           0
+AQE off                                               203         34         1         1           0
+merge mode range, no sort order                       234         34        12         1           0
+merge mode range, no sort order, AQE off              203         34         1         1           0
+merge mode range, sort order (p, id)                  236         34        12         2           3
+
+## 2. Which tiny partitions were split in the baseline
+
+tiny partitions hashed to the same shuffle partition as a hot one: 18
+  of those, split into more than one file: 18
+tiny partitions with a shuffle partition free of hot data: 182
+  of those, split into more than one file: 0
+
+## 3. rewrite_data_files after the baseline MERGE
+
+before                                                435         34        13        13          18
+after                                                 203         34         1         1           0
+
+## 4. Advisory size Iceberg requests for the MERGE write (MiB)
+
+spark.sql.adaptive.advisoryPartitionSizeInBytes=64 MiB -> 384
+spark.sql.adaptive.advisoryPartitionSizeInBytes=128 MiB -> 384
+spark.sql.adaptive.advisoryPartitionSizeInBytes=512 MiB -> 512
+write.target-file-size-bytes=1 GiB, Spark setting 512 MiB -> 512
+write.spark.advisory-partition-size-bytes=768 MiB -> 768
